@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Spec Navigator</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="34" height="34">
+      <a href="#" data-route>Spec <b>Navigator</b></a>
+    </div>
+    <div class="top-actions">
+      <span class="local-status"><span aria-hidden="true"></span> Local workspace</span>
+      <button id="open-diff" class="button secondary" type="button" aria-controls="spec-diff" aria-expanded="false">Spec Diff</button>
+      <button id="nav-toggle" class="button secondary nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" hidden>Browse</button>
+      <button id="open-import" class="button secondary" type="button" hidden><span aria-hidden="true">+</span> Open spec</button>
+    </div>
+  </header>
+  <div class="workspace" id="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="Specification navigator">
+      <div id="empty-sidebar" class="sidebar-empty">
+        <p class="eyebrow">Workspace</p>
+        <div class="empty-side-card">
+          <span class="doc-icon" aria-hidden="true">{ }</span>
+          <strong>No spec loaded</strong>
+          <p>Open a document to browse its endpoints and models.</p>
+        </div>
+      </div>
+      <div id="browse" class="browse" hidden>
+        <div class="sidebar-header">
+          <p class="eyebrow">Current spec</p>
+          <div class="sidebar-doc">
+            <span class="doc-icon" aria-hidden="true">{ }</span>
+            <div class="sidebar-title">
+              <a id="doc-title" href="#" data-route>Overview</a>
+              <span id="doc-version"></span>
+            </div>
+          </div>
+          <label class="sr-only" for="search">Search specification</label>
+          <div class="search-box">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 5 5"/></svg>
+            <input id="search" type="search" placeholder="Search spec..." autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <div class="filters" aria-label="Filter navigation" role="group">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="endpoints" aria-pressed="false">Endpoints</button>
+            <button type="button" data-filter="components" aria-pressed="false">Components</button>
+            <button type="button" data-filter="webhooks" aria-pressed="false" hidden>Webhooks</button>
+          </div>
+          <label class="entry-order" for="entry-order">Entry order
+            <select id="entry-order">
+              <option value="alphabetical">Alphabetical (A&ndash;Z)</option>
+              <option value="source">Original JSON</option>
+            </select>
+          </label>
+        </div>
+        <nav id="navigation" aria-label="Spec contents"></nav>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div id="welcome" class="welcome">
+        <section class="intro">
+          <p class="intro-label"><span aria-hidden="true"></span> OPENAPI EXPLORER</p>
+          <h1>Find your way through<br class="intro-break"> any API spec<span>.</span></h1>
+          <p>Turn raw OpenAPI JSON into a searchable reference. Browse endpoints, inspect schemas, and follow references to their definitions.</p>
+        </section>
+        <section id="welcome-import" aria-labelledby="welcome-import-title" class="import-card">
+          <h2 id="welcome-import-title">Open a specification</h2>
+          <p class="muted">Load an OpenAPI 3.x or Swagger 2.0 JSON document.</p>
+        </section>
+        <div class="privacy-note">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+          Pasted and uploaded specs stay in your browser.
+        </div>
+      </div>
+      <div id="reader" class="reader" hidden></div>
+      <section id="spec-diff" class="reader spec-diff" aria-labelledby="diff-title" hidden>
+        <header class="reader-header">
+          <p class="eyebrow">Compare versions</p>
+          <div class="heading-line"><h1 id="diff-title" tabindex="-1">Spec Diff</h1></div>
+          <p class="reader-lead">Load an older and a newer OpenAPI JSON spec to see what was added, removed, or modified.</p>
+        </header>
+        <div class="diff-imports">
+          <section class="content-card" aria-labelledby="diff-before-title">
+            <h2 id="diff-before-title">Before</h2>
+            <p id="diff-before-name" class="diff-doc-name muted" role="status">No base spec loaded.</p>
+            <div id="diff-before-import"></div>
+          </section>
+          <section class="content-card" aria-labelledby="diff-after-title">
+            <h2 id="diff-after-title">After</h2>
+            <p id="diff-after-name" class="diff-doc-name muted" role="status">No updated spec loaded.</p>
+            <div id="diff-after-import"></div>
+          </section>
+        </div>
+        <div class="diff-actions">
+          <button id="run-diff" class="button primary" type="button" disabled>Compare specs</button>
+          <p class="muted">JSON object key order is ignored. Array order is compared.</p>
+        </div>
+        <section id="diff-report" aria-labelledby="diff-report-title" hidden>
+          <h2 id="diff-report-title" tabindex="-1">Changes</h2>
+          <div id="diff-summary" class="diff-summary"></div>
+          <div id="diff-filters" class="diff-filters">
+            <label for="diff-search">Search changes
+              <input id="diff-search" type="search" placeholder="Endpoint, schema, or field" autocomplete="off">
+            </label>
+            <label for="diff-status">Change type
+              <select id="diff-status">
+                <option value="all">All changes</option>
+                <option value="added">Added</option>
+                <option value="removed">Removed</option>
+                <option value="modified">Modified</option>
+              </select>
+            </label>
+          </div>
+          <p id="diff-result-count" class="muted" role="status"></p>
+          <div id="diff-changes"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="import-title">Open a specification</h2>
+        <p class="muted">Replace the current document with another OpenAPI JSON spec.</p>
+      </div>
+      <button id="close-import" class="button secondary close-button" type="button" aria-label="Close import dialog">&times;</button>
+    </div>
+    <div id="dialog-import"></div>
+  </dialog>
+  <template id="import-template">
+    <form class="import-form" novalidate>
+      <div class="source-options" role="group" aria-label="Import source">
+        <button type="button" data-source="paste" aria-pressed="true">Paste JSON</button>
+        <button type="button" data-source="file" aria-pressed="false">Upload file</button>
+        <button type="button" data-source="url" aria-pressed="false">From URL</button>
+      </div>
+      <label data-panel="paste" class="source-panel">
+        <span class="sr-only">OpenAPI JSON</span>
+        <textarea name="json" rows="5" spellcheck="false" placeholder='{"openapi": "3.1.0", "info": {...}, "paths": {...}}'></textarea>
+      </label>
+      <label data-panel="file" class="source-panel file-panel" hidden>
+        <span>Choose an OpenAPI JSON file</span>
+        <input type="file" name="file" accept=".json,application/json">
+      </label>
+      <label data-panel="url" class="source-panel" hidden>
+        <span>Direct JSON URL</span>
+        <input type="url" name="url" placeholder="https://example.com/openapi.json" autocomplete="off" spellcheck="false">
+        <span class="muted">The URL must allow cross-origin requests (CORS).</span>
+      </label>
+      <p class="import-message" role="status" hidden></p>
+      <div class="import-actions">
+        <button class="button primary import-submit" type="submit">Open specification <span aria-hidden="true">&rarr;</span></button>
+        <button class="button example" type="button">Load OpenAI example <span aria-hidden="true">&nearr;</span></button>
+      </div>
+    </form>
+  </template>
+  <noscript><p class="noscript">Enable JavaScript to use Spec Navigator.</p></noscript>
+</body>
+</html>
